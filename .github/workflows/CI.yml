@@ -1,0 +1,71 @@
+name: JobsMobileDB distribution CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sdk:
+    name: JobsMobileDB · unpack and exercise the SDK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PRODUCT: JobsMobileDB
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            代码/接入示例/Web/package-lock.json
+            官网/package-lock.json
+      - name: Check Node, browser and native toolchain
+        run: |
+          node -v
+          google-chrome --version
+          cmake --version
+          c++ --version
+      - name: Verify packaging and release contracts
+        run: node --test .github/Distribution/package.test.mjs .github/Distribution/release.test.mjs
+      - name: Check standalone packages and examples
+        run: node 代码/项目代码/Tools/Sync.mjs --product
+      - name: Build the site and exercise its samples and browser bridge
+        run: |
+          CHROME_BIN="$(command -v google-chrome)"
+          export CHROME_BIN
+          npm ci --prefix 官网 --no-audit --no-fund
+          npm test --prefix 官网
+          node 代码/项目代码/Bridges/Web/Test.mjs 代码/项目代码/Packages/Web/Assets
+      - name: Package the explicit developer files
+        run: node .github/Distribution/package.mjs "$PRODUCT" "$RUNNER_TEMP/packages-$PRODUCT"
+      - name: Check the actual archive and run its regression and load tests
+        run: |
+          CHROME_BIN="$(command -v google-chrome)"
+          export CHROME_BIN
+          node .github/Distribution/verify.mjs "$PRODUCT" "$RUNNER_TEMP/packages-$PRODUCT/$PRODUCT-SDK.tar.gz"
+      - name: Hand off the validated SDK
+        if: inputs.release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-JobsMobileDB
+          path: ${{ runner.temp }}/packages-JobsMobileDB/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3

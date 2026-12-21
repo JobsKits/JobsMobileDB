@@ -1,0 +1,46 @@
+# JobsMobileDB 根目录及各端包忽略开发机配置、依赖和构建结果。
+# 访达元数据和通过 npm 安装的依赖。
+.DS_Store
+node_modules/
+# 环境变量只保存在本机，保留供协作者填写的 .env.example 样例。
+.env
+.env.*
+!.env.example
+# 证书和私钥由使用者单独配置。
+*.pem
+*.key
+*.p12
+*.pfx
+
+# 本地项目技能与编译、调试、离线部署产物
+/.agents/skills/
+/发布包/
+/代码/项目依赖/*/发布包/
+/代码/项目依赖/*/.agents/skills/
+# 原生工程、Rust 与 Web 的构建输出。
+.build/
+target/
+build/
+Build/
+dist/
+Dist/
+# 各端依赖和本机工具链缓存，按工程清单重新安装。
+DerivedData/
+Pods/
+.dart_tool/
+.gradle/
+.swiftpm/
+.hvigor/
+oh_modules/
+# 开发机的 IDE 状态、SDK 路径和插件登记表。
+xcuserdata/
+*.xcuserstate
+local.properties
+.flutter-plugins-dependencies
+# Node.js 依赖与 Python 字节码缓存。
+node_modules
+__pycache__/
+*.pyc
+
+# 各级项目报告仅保留在本机，含接入示例和内嵌依赖。
+项目相关报告/
