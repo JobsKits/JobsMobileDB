@@ -53,7 +53,7 @@ test('prepare an isolated HarmonyOS host with a local library outside the origin
   assert.equal(json('build-profile.json5').modules.find(m => m.name === 'jobs_mobile_db').srcPath, './library')
   assert.equal(json('entry/oh-package.json5').dependencies.jobs_mobile_db, 'file:../library')
   assert.equal(json('library/oh-package.json5').name, 'jobs_mobile_db')
-  assert.ok(!readdirSync(folder).some(name => ['oh_modules', 'build', '项目相关报告'].includes(name)))
+  assert.ok(!readdirSync(folder).some(name => ['oh_modules', 'build', '.项目相关报告', '项目相关报告'].includes(name)))
   for (const abi of ['arm64-v8a', 'x86_64']) {
     const name = 'libs/' + abi + '/libjmdb_demo.so'
     assert.deepEqual(readFileSync(join(folder, 'library', name)), readFileSync(join(root, '代码/项目代码/Packages/HarmonyOS', name)))
